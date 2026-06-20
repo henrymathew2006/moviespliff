@@ -1,0 +1,21 @@
+{
+  "name": "movie-db-app",
+  "version": "1.0.0",
+  "description": "A premium movie database single page application built with AngularJS and Bootstrap 5.",
+  "main": "index.html",
+  "scripts": {
+    "start": "http-server -p 8080 -c-1",
+    "dev": "http-server -p 8080 -c-1"
+  },
+  "keywords": [
+    "angularjs",
+    "movie",
+    "database",
+    "spa"
+  ],
+  "author": "Antigravity",
+  "license": "ISC",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

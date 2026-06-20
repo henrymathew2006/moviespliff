@@ -1,0 +1,151 @@
+<!-- CineVerse Main Dashboard View -->
+
+<!-- Spotlight Hero Section -->
+<div class="hero-spotlight" style="background-image: url('{{featuredMovie.backdrop}}');">
+    <div class="hero-overlay"></div>
+    <div class="hero-content col-lg-8">
+        <span class="badge bg-danger mb-2 px-3 py-2 fw-semibold text-uppercase tracking-wider">Spotlight</span>
+        <h1 class="display-4 fw-bold text-light mb-2">{{featuredMovie.title}}</h1>
+        
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="rating-badge">
+                <i class="fa-solid fa-star rating-badge-star"></i> {{featuredMovie.rating}}
+            </span>
+            <span class="text-secondary small">{{featuredMovie.year}}</span>
+            <span class="text-secondary small">{{featuredMovie.duration | duration}}</span>
+            <div class="d-flex gap-1">
+                <span ng-repeat="genre in featuredMovie.genres" class="genre-tag">{{genre}}</span>
+            </div>
+        </div>
+        
+        <p class="lead text-secondary mb-4 w-100">{{featuredMovie.plot}}</p>
+        
+        <div class="d-flex flex-wrap gap-3">
+            <a href="#!/movies/{{featuredMovie.id}}" class="btn btn-premium d-inline-flex align-items-center gap-2">
+                <i class="fa-solid fa-play"></i> View Details & Trailer
+            </a>
+            <button ng-click="toggleWatchlist(featuredMovie, $event)" class="btn btn-dark-glass d-inline-flex align-items-center gap-2">
+                <i class="fa-solid" ng-class="isInWatchlist(featuredMovie.id) ? 'fa-check text-success' : 'fa-plus'"></i>
+                {{isInWatchlist(featuredMovie.id) ? 'In Watchlist' : 'Add to Watchlist'}}
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Popular / Trending Movies Grid -->
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 fw-bold mb-0 text-light border-start border-4 border-info ps-3">Trending Movies</h2>
+        <a href="#!/search" class="text-muted text-decoration-none hover-light">
+            View All <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+    
+    <div class="movie-grid">
+        <div class="movie-card" ng-repeat="movie in popularMovies">
+            <div class="movie-poster-wrapper">
+                <img ng-src="{{movie.poster}}" alt="{{movie.title}} poster" class="movie-poster" loading="lazy">
+                
+                <!-- Hover Overlay -->
+                <div class="movie-card-overlay">
+                    <span class="rating-badge mb-2">
+                        <i class="fa-solid fa-star rating-badge-star"></i> {{movie.rating}}
+                    </span>
+                    <p class="small text-secondary mb-3 px-2 line-clamp-3">{{movie.plot}}</p>
+                    <a href="#!/movies/{{movie.id}}" class="btn btn-premium btn-sm w-75 mb-2">View Details</a>
+                    <button ng-click="toggleWatchlist(movie, $event)" class="btn btn-dark-glass btn-sm w-75">
+                        <i class="fa-solid" ng-class="isInWatchlist(movie.id) ? 'fa-check text-success' : 'fa-plus'"></i> Watchlist
+                    </button>
+                </div>
+            </div>
+            
+            <div class="movie-card-info">
+                <h3 class="movie-card-title">{{movie.title}}</h3>
+                <div class="d-flex justify-content-between align-items-center mt-auto">
+                    <span class="text-secondary small">{{movie.year}}</span>
+                    <span class="rating-badge">
+                        <i class="fa-solid fa-star rating-badge-star"></i> {{movie.rating}}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Filterable Genre Grid Section -->
+<section class="mb-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+        <h2 class="h3 fw-bold mb-0 text-light border-start border-4 border-info ps-3">Explore Genres</h2>
+        
+        <!-- Genre Tabs list -->
+        <div class="d-flex flex-wrap gap-2">
+            <button ng-repeat="genre in genres" 
+                    ng-click="selectGenre(genre)" 
+                    class="custom-tab" 
+                    ng-class="{'active': activeGenre === genre}">
+                {{genre}}
+            </button>
+        </div>
+    </div>
+    
+    <div class="movie-grid">
+        <div class="movie-card" ng-repeat="movie in movies | filter:genreFilter | orderBy:'-rating'">
+            <div class="movie-poster-wrapper">
+                <img ng-src="{{movie.poster}}" alt="{{movie.title}} poster" class="movie-poster" loading="lazy">
+                
+                <!-- Hover Overlay -->
+                <div class="movie-card-overlay">
+                    <span class="rating-badge mb-2">
+                        <i class="fa-solid fa-star rating-badge-star"></i> {{movie.rating}}
+                    </span>
+                    <p class="small text-secondary mb-3 px-2 line-clamp-3">{{movie.plot}}</p>
+                    <a href="#!/movies/{{movie.id}}" class="btn btn-premium btn-sm w-75 mb-2">View Details</a>
+                    <button ng-click="toggleWatchlist(movie, $event)" class="btn btn-dark-glass btn-sm w-75">
+                        <i class="fa-solid" ng-class="isInWatchlist(movie.id) ? 'fa-check text-success' : 'fa-plus'"></i> Watchlist
+                    </button>
+                </div>
+            </div>
+            
+            <div class="movie-card-info">
+                <h3 class="movie-card-title">{{movie.title}}</h3>
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                    <span ng-repeat="g in movie.genres" class="genre-tag">{{g}}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-auto">
+                    <span class="text-secondary small">{{movie.year}}</span>
+                    <span class="rating-badge">
+                        <i class="fa-solid fa-star rating-badge-star"></i> {{movie.rating}}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Upcoming Releases -->
+<section>
+    <div class="mb-4">
+        <h2 class="h3 fw-bold mb-0 text-light border-start border-4 border-info ps-3">Upcoming Releases</h2>
+        <p class="text-muted small mt-1">Highly anticipated movies coming soon to theaters</p>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-6 col-xl-3" ng-repeat="up in upcomingMovies">
+            <div class="detail-card h-100 d-flex flex-column p-3">
+                <div class="ratio ratio-16x9 rounded-3 overflow-hidden mb-3 border border-secondary border-opacity-10">
+                    <img ng-src="{{up.poster}}" alt="{{up.title}}" style="object-fit: cover;">
+                </div>
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h3 class="h5 fw-semibold text-light mb-0">{{up.title}}</h3>
+                </div>
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                    <span ng-repeat="genre in up.genres" class="genre-tag">{{genre}}</span>
+                </div>
+                <p class="text-muted small mb-3 flex-grow-1">{{up.description}}</p>
+                <div class="mt-auto d-flex align-items-center gap-2 text-info small fw-medium">
+                    <i class="fa-regular fa-calendar"></i> Expected: {{up.releaseDate}}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,122 @@
+<!-- CineVerse Advanced Search View -->
+
+<div class="mb-4">
+    <h1 class="h2 fw-bold text-light mb-0 border-start border-4 border-info ps-3">Search Database</h1>
+    <p class="text-muted small mt-1">Search by title, director, or cast, and refine with advanced genre, year, and sorting filters.</p>
+</div>
+
+<!-- Search Controls Filter Section -->
+<div class="search-filter-section">
+    <div class="row g-3">
+        <!-- Text Query Input -->
+        <div class="col-md-6 col-lg-4">
+            <label for="searchQuery" class="form-label">Search Text</label>
+            <div class="input-group">
+                <span class="input-group-text bg-glass border-secondary border-opacity-10 text-secondary">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <input type="text" 
+                       id="searchQuery" 
+                       ng-model="searchQuery" 
+                       class="form-control form-glass-input" 
+                       placeholder="Title, director, actor...">
+            </div>
+        </div>
+        
+        <!-- Genre Dropdown -->
+        <div class="col-sm-6 col-md-3 col-lg-2">
+            <label for="genreSelect" class="form-label">Genre</label>
+            <select id="genreSelect" 
+                    ng-model="selectedGenre" 
+                    class="form-select form-glass-input" 
+                    ng-options="genre for genre in genres">
+            </select>
+        </div>
+        
+        <!-- Year Dropdown -->
+        <div class="col-sm-6 col-md-3 col-lg-2">
+            <label for="yearSelect" class="form-label">Release Year</label>
+            <select id="yearSelect" 
+                    ng-model="selectedYear" 
+                    class="form-select form-glass-input" 
+                    ng-options="year for year in years">
+            </select>
+        </div>
+        
+        <!-- Sort By Dropdown -->
+        <div class="col-sm-6 col-md-3 col-lg-2">
+            <label for="sortSelect" class="form-label">Sort By</label>
+            <select id="sortSelect" 
+                    ng-model="sortBy" 
+                    class="form-select form-glass-input">
+                <option value="-rating">Rating (Highest)</option>
+                <option value="rating">Rating (Lowest)</option>
+                <option value="-year">Release Date (Newest)</option>
+                <option value="year">Release Date (Oldest)</option>
+                <option value="title">Title (A-Z)</option>
+            </select>
+        </div>
+        
+        <!-- Reset Button -->
+        <div class="col-sm-6 col-md-3 col-lg-2 d-flex align-items-end">
+            <button ng-click="resetFilters()" 
+                    class="btn btn-dark-glass w-100 d-flex align-items-center justify-content-center gap-2" 
+                    style="height: 43px;">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Search Results Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="h4 fw-bold mb-0 text-light">
+        Search Results 
+        <span class="text-secondary small font-monospace fw-normal" ng-if="filteredMovies.length !== undefined">
+            ({{filteredMovies.length}} found)
+        </span>
+    </h2>
+</div>
+
+<!-- Empty Results State -->
+<div ng-if="filteredMovies.length === 0" class="text-center py-5 text-muted detail-card">
+    <i class="fa-solid fa-film display-3 mb-3 text-secondary text-opacity-25 animate-pulse"></i>
+    <h3 class="text-light h5 mb-2">No Matching Movies Found</h3>
+    <p class="mb-4">Try adjusting your spelling or filters to find what you are looking for.</p>
+    <button ng-click="resetFilters()" class="btn btn-premium">Clear All Filters</button>
+</div>
+
+<!-- Results Movie Grid -->
+<div class="movie-grid">
+    <!-- Store results list in 'filteredMovies' for length count verification -->
+    <div class="movie-card" ng-repeat="movie in filteredMovies = (movies | filter:movieSearchFilter | orderBy:sortBy)">
+        <div class="movie-poster-wrapper">
+            <img ng-src="{{movie.poster}}" alt="{{movie.title}} poster" class="movie-poster" loading="lazy">
+            
+            <!-- Hover Overlay -->
+            <div class="movie-card-overlay">
+                <span class="rating-badge mb-2">
+                    <i class="fa-solid fa-star rating-badge-star"></i> {{movie.rating}}
+                </span>
+                <p class="small text-secondary mb-3 px-2 line-clamp-3">{{movie.plot}}</p>
+                <a href="#!/movies/{{movie.id}}" class="btn btn-premium btn-sm w-75 mb-2">View Details</a>
+                <button ng-click="toggleWatchlist(movie, $event)" class="btn btn-dark-glass btn-sm w-75">
+                    <i class="fa-solid" ng-class="isInWatchlist(movie.id) ? 'fa-check text-success' : 'fa-plus'"></i> Watchlist
+                </button>
+            </div>
+        </div>
+        
+        <div class="movie-card-info">
+            <h3 class="movie-card-title">{{movie.title}}</h3>
+            <div class="d-flex flex-wrap gap-1 mb-2">
+                <span ng-repeat="g in movie.genres" class="genre-tag">{{g}}</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-auto">
+                <span class="text-secondary small">{{movie.year}}</span>
+                <span class="rating-badge">
+                    <i class="fa-solid fa-star rating-badge-star"></i> {{movie.rating}}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>

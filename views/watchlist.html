@@ -1,0 +1,132 @@
+<!-- CineVerse Watchlist Manager View -->
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 fw-bold text-light mb-0 border-start border-4 border-info ps-3">My Watchlist</h1>
+        <p class="text-muted small mt-1">Keep track of movies you want to see and those you have already watched.</p>
+    </div>
+    <a href="#!/movies" class="btn btn-premium d-inline-flex align-items-center gap-2">
+        <i class="fa-solid fa-plus"></i> Explore Movies
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Watchlist Items List -->
+    <div class="col-lg-8">
+        <div class="detail-card mb-4" style="min-height: 400px;">
+            <!-- Filter Tabs inside Watchlist -->
+            <div class="d-flex justify-content-between align-items-center border-bottom border-secondary border-opacity-10 pb-3 mb-4">
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-sm btn-dark-glass px-3" ng-class="{'active bg-glass-dark text-info': activeTab === 'all' || !activeTab}" ng-click="activeTab = 'all'">
+                        All <span class="badge bg-secondary ms-1">{{watchlist.length}}</span>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-dark-glass px-3" ng-class="{'active bg-glass-dark text-info': activeTab === 'pending'}" ng-click="activeTab = 'pending'">
+                        Plan to Watch <span class="badge bg-secondary ms-1">{{(watchlist | filter:{watched: false}).length}}</span>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-dark-glass px-3" ng-class="{'active bg-glass-dark text-info': activeTab === 'completed'}" ng-click="activeTab = 'completed'">
+                        Watched <span class="badge bg-secondary ms-1">{{(watchlist | filter:{watched: true}).length}}</span>
+                    </button>
+                </div>
+                
+                <span class="text-muted small" ng-if="watchlist.length > 0">
+                    Showing {{(watchlist | filter:(activeTab === 'pending' ? {watched: false} : (activeTab === 'completed' ? {watched: true} : ''))).length}} movies
+                </span>
+            </div>
+
+            <!-- Empty State -->
+            <div ng-if="watchlist.length === 0" class="text-center py-5 text-muted">
+                <i class="fa-regular fa-bookmark display-3 mb-3"></i>
+                <h3 class="text-light h5 mb-2">Your Watchlist is Empty</h3>
+                <p class="mb-4">Browse movies, read reviews, and add them to your watchlist to track them here.</p>
+                <a href="#!/movies" class="btn btn-premium">Browse Trending Movies</a>
+            </div>
+
+            <!-- List Grid -->
+            <div class="d-flex flex-column gap-3" ng-if="watchlist.length > 0">
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3 p-3 rounded-3 border border-secondary border-opacity-10 bg-glass-dark transition" 
+                     ng-class="{'opacity-75 bg-dark bg-opacity-20': item.watched}"
+                     ng-repeat="item in watchlist | filter:(activeTab === 'pending' ? {watched: false} : (activeTab === 'completed' ? {watched: true} : '')) | orderBy:'-addedAt'">
+                    
+                    <!-- Cover Poster -->
+                    <a href="#!/movies/{{item.movie.id}}" class="flex-shrink-0 mx-auto mx-sm-0" style="width: 80px; height: 110px;">
+                        <img ng-src="{{item.movie.poster}}" alt="{{item.movie.title}}" class="img-fluid rounded border border-secondary border-opacity-10 h-100 w-100" style="object-fit: cover;">
+                    </a>
+                    
+                    <!-- Movie Details info -->
+                    <div class="flex-grow-1 text-center text-sm-start min-w-0">
+                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center align-items-sm-start gap-1">
+                            <h3 class="h5 fw-bold text-light mb-1 text-truncate">
+                                <a href="#!/movies/{{item.movie.id}}" class="text-light text-decoration-none hover-light" ng-class="{'text-decoration-line-through text-muted': item.watched}">{{item.movie.title}}</a>
+                            </h3>
+                            <span class="rating-badge mt-1 mt-sm-0 font-monospace">
+                                <i class="fa-solid fa-star rating-badge-star"></i> {{item.movie.rating}}
+                            </span>
+                        </div>
+                        <p class="text-secondary small mb-2">
+                            <span>{{item.movie.year}}</span> &bull; 
+                            <span>{{item.movie.duration | duration}}</span> &bull; 
+                            <span class="text-muted font-italic">Added {{item.addedAt | date:'shortDate'}}</span>
+                        </p>
+                        <div class="d-flex flex-wrap justify-content-center justify-content-sm-start gap-1">
+                            <span ng-repeat="g in item.movie.genres" class="genre-tag" style="font-size: 0.7rem;">{{g}}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Interactive Action buttons -->
+                    <div class="d-flex justify-content-center gap-2 flex-shrink-0">
+                        <button ng-click="toggleWatched(item.movie.id, $event)" 
+                                class="btn btn-sm btn-dark-glass d-inline-flex align-items-center gap-1"
+                                ng-class="{'btn-outline-success text-success border-success border-opacity-50': item.watched}">
+                            <i class="fa-solid" ng-class="item.watched ? 'fa-circle-check' : 'fa-circle'"></i>
+                            {{item.watched ? 'Watched' : 'Mark Watched'}}
+                        </button>
+                        <button ng-click="removeFromWatchlist(item.movie.id, $event)" 
+                                class="btn btn-sm btn-dark-glass text-danger hover-light border-danger border-opacity-10 d-inline-flex align-items-center justify-content-center" 
+                                title="Remove movie" 
+                                style="width: 32px; height: 32px; padding: 0;">
+                            <i class="fa-solid fa-trash-can fs-8"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Side: Personalized Recommendations (🎯 Personal recommendations) -->
+    <div class="col-lg-4">
+        <div class="detail-card">
+            <h2 class="h4 fw-bold text-light mb-1">Recommended for You</h2>
+            <p class="text-muted small mb-4">Based on genres in your watchlist</p>
+            
+            <div class="d-flex flex-column gap-3">
+                <div class="d-flex align-items-center gap-3 p-2 rounded border border-secondary border-opacity-10 bg-glass-dark hover-light" 
+                     ng-repeat="rec in recommendations">
+                    
+                    <a href="#!/movies/{{rec.id}}" class="flex-shrink-0" style="width: 65px; height: 90px;">
+                        <img ng-src="{{rec.poster}}" alt="{{rec.title}}" class="img-fluid rounded border border-secondary border-opacity-10 h-100 w-100" style="object-fit: cover;">
+                    </a>
+                    
+                    <div class="flex-grow-1 min-w-0">
+                        <h3 class="h6 fw-semibold text-light mb-1 text-truncate">
+                            <a href="#!/movies/{{rec.id}}" class="text-light text-decoration-none hover-light">{{rec.title}}</a>
+                        </h3>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="rating-badge py-0 px-1 font-monospace" style="font-size: 0.7rem;">
+                                <i class="fa-solid fa-star rating-badge-star fs-9"></i> {{rec.rating}}
+                            </span>
+                            <span class="text-secondary small" style="font-size: 0.75rem;">{{rec.year}}</span>
+                        </div>
+                        
+                        <!-- Watchlist Toggle directly from recommendation -->
+                        <button ng-click="toggleRecommendationWatchlist(rec, $event)" 
+                                class="btn btn-sm btn-premium py-0 px-2 fs-8 text-nowrap d-flex align-items-center gap-1"
+                                ng-class="{'btn-dark-glass': isInWatchlist(rec.id)}">
+                            <i class="fa-solid" ng-class="isInWatchlist(rec.id) ? 'fa-check text-success' : 'fa-plus'"></i>
+                            {{isInWatchlist(rec.id) ? 'Added' : 'Add to List'}}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
